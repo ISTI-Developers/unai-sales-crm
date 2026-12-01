@@ -1,6 +1,6 @@
 import { Modules } from "@/interfaces/user.interface";
+import { logActivity } from "@/lib/logs";
 import { catchError, spAPI } from "@/providers/api";
-import { useLog } from "@/providers/log.provider";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 export const useModules = () => {
@@ -19,7 +19,6 @@ export const useModules = () => {
 };
 
 export const useInsertModule = () => {
-  const { logActivity } = useLog();
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (name: string) => {
@@ -44,7 +43,6 @@ export const useInsertModule = () => {
 };
 
 export const useToggleModule = () => {
-  const { logActivity } = useLog();
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async ({

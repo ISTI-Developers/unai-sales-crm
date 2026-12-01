@@ -2,19 +2,18 @@ import { logModulesMap } from "@/data/logs.keymap";
 import { capitalize, getLogTime, today } from "@/lib/utils";
 import Container from "@/misc/Container";
 import Page from "@/misc/Page";
-import { SystemLog, useLog } from "@/providers/log.provider";
 import { AnimatePresence } from "framer-motion";
 import { useMemo } from "react";
 import { Helmet } from "react-helmet";
 import { format } from "date-fns";
 import { Separator } from "@/components/ui/separator";
+import { useSystemLogs } from "@/hooks/useAuth";
+import { SystemLog } from "@/lib/logs";
 
 const Logs = () => {
-  const { logs } = useLog();
+  const { data: logs = [] } = useSystemLogs()
 
   const systemLogs: SystemLog[] | [] = useMemo(() => {
-    if (!logs || typeof logs === "string") return [];
-
     const updatedLogModules = logs.map((log) => {
       const module = capitalize(
         logModulesMap(log.module.replace("*", "")),
@@ -26,7 +25,7 @@ const Logs = () => {
       };
     });
 
-    const groupedLogsByDate = updatedLogModules.reduce((acc, log) => {
+    const groupedLogsByDate = updatedLogModules.reduce<SystemLog[]>((acc, log) => {
       let systemLog = acc.find(
         (entry) =>
           format(new Date(entry.date), "yyyy-MM-dd") ===
@@ -44,7 +43,7 @@ const Logs = () => {
       systemLog.logs.push(log);
 
       return acc;
-    }, [] as SystemLog[]);
+    }, []);
 
     return groupedLogsByDate;
   }, [logs]);

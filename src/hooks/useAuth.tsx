@@ -1,10 +1,10 @@
 import { DefaultResponse } from "@/interfaces";
 import { PasswordResetData } from "@/interfaces/auth.interface";
 import { User, UserTable } from "@/interfaces/user.interface";
+import { HistoryLog, logActivity } from "@/lib/logs";
 import { generatePassword } from "@/lib/utils";
 import { catchError, spAPI } from "@/providers/api";
 import { useAuth } from "@/providers/auth.provider";
-import { HistoryLog, useLog } from "@/providers/log.provider";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 
@@ -14,15 +14,6 @@ interface Credentials {
   rememberMe?: boolean
 }
 
-// interface OOHResponse {
-//   id: string;
-//   first_name: string;
-//   last_name: string;
-//   username: string;
-//   email_address: string;
-//   role_id: string;
-//   token: string;
-// }
 interface OOHEmailSuccess {
   success: true;
   user_id: string;
@@ -80,7 +71,6 @@ export const useLogin = () => {
 };
 
 export const usePasswordReset = (ID: number) => {
-  const { logActivity } = useLog();
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (user: UserTable) => {

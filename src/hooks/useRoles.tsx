@@ -1,6 +1,6 @@
 import { Role } from "@/interfaces/user.interface";
+import { logActivity } from "@/lib/logs";
 import { catchError, spAPI } from "@/providers/api";
-import { useLog } from "@/providers/log.provider";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 export const useRoles = () => {
@@ -47,7 +47,7 @@ export const useUserRole = (ID: string | number | null) => {
 };
 
 export const useInsertRole = () => {
-  const { logActivity } = useLog();
+
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (role: Role) => {
@@ -77,7 +77,7 @@ export const useInsertRole = () => {
 };
 
 export const useUpdaterolePermissions = () => {
-  const { logActivity } = useLog();
+
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (role: Role) => {
@@ -105,7 +105,7 @@ export const useUpdaterolePermissions = () => {
 };
 
 export const useManageRole = () => {
-  const { logActivity } = useLog();
+
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async ({ role, status }: { role: Role; status: number }) => {

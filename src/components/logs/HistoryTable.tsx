@@ -1,7 +1,7 @@
-import { HistoryLog } from "@/providers/log.provider";
 import { addHours, format } from "date-fns";
 import { useMemo } from "react";
 import { ScrollArea } from "../ui/scroll-area";
+import { HistoryLog } from "@/lib/logs";
 
 const HistoryTable = ({
   history,
