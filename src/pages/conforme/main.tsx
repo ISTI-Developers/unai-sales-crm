@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { columns } from "@/data/request.columns"
 import ResponsiveTable from "@/data/responsive-table"
+import { useAccess } from "@/hooks/useClients"
 import { useRequests } from "@/hooks/useRequests"
 import { useUsers } from "@/hooks/useUsers"
 import { CartDetails, RequestTable } from "@/interfaces/requests.interface"
@@ -15,6 +16,7 @@ function Main() {
     const { user } = useAuth();
     const { data: users, isLoading: isUsersLoading } = useUsers();
     const { data, isLoading } = useRequests(1);
+    const { access: canViewAll } = useAccess("conforme.viewAll")
     const [activeTab, setActiveTab] = useState(localStorage.getItem("conforme-tab") ?? "all")
 
     const sales_unit = useMemo(() => {
@@ -35,13 +37,14 @@ function Main() {
                 client_name: details.client_name.toUpperCase(),
             }
         });
+
+        if (canViewAll) {
+            return allRequests
+        }
         return allRequests.filter(request => {
-            if ([1, 3, 10].includes(user.role.role_id)) {
-                return request;
-            }
             return sales_unit.some(item => item === request.user_id)
         })
-    }, [data, isLoading, sales_unit, user]);
+    }, [canViewAll, data, isLoading, sales_unit, user]);
 
     const filteredRequests = useMemo(() => {
         if (activeTab === "all") return requests;

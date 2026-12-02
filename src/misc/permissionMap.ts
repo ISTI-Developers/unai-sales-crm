@@ -79,6 +79,7 @@ export const permissionMap = new Map([
   ["modules.edit", "Edit modules"],
   ["modules.delete", "Delete modules"],
   ["conforme.view", "View conforme"],
+  ["conforme.viewAll", "View All Conforme"],
   ["conforme.add", "Add conforme"],
   ["conforme.edit", "Edit conforme"],
   ["conforme.delete", "Delete conforme"],
