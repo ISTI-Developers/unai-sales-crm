@@ -6,7 +6,7 @@ import {
   UserTable,
 } from "@/interfaces/user.interface";
 import { catchError, spAPI } from "@/providers/api";
-import { useLog } from "@/providers/log.provider";
+import { logActivity } from "@/lib/logs";
 
 export const useUsers = (select?: ((data: User[]) => User[]) | undefined) => {
   return useQuery({
@@ -66,7 +66,7 @@ export const useOnlineUsers = () => {
 };
 
 export const useInsertUser = () => {
-  const { logActivity } = useLog();
+
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (user: User) => {
@@ -97,7 +97,7 @@ export const useInsertUser = () => {
 };
 
 export const useUpdateUser = (ID: string | null) => {
-  const { logActivity } = useLog();
+
   const queryClient = useQueryClient();
 
   return useMutation({
@@ -136,7 +136,7 @@ export const useUpdateUser = (ID: string | null) => {
 };
 
 export const useUpdateUserStatus = () => {
-  const { logActivity } = useLog();
+
   const queryClient = useQueryClient();
 
   return useMutation({
@@ -183,7 +183,7 @@ export const useUpdateUserStatus = () => {
 };
 
 export const useChangePassword = () => {
-  const { logActivity } = useLog();
+
   const queryClient = useQueryClient();
 
   return useMutation({
@@ -241,7 +241,7 @@ export const useChangePassword = () => {
 };
 
 export const useChangeRole = () => {
-  const { logActivity } = useLog();
+
   const queryClient = useQueryClient();
 
   return useMutation({
@@ -287,7 +287,7 @@ export const useChangeRole = () => {
 };
 
 export const useDeleteUser = () => {
-  const { logActivity } = useLog();
+
   const queryClient = useQueryClient();
 
   return useMutation({

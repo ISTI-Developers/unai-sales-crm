@@ -1,9 +1,8 @@
-import { HistoryLog, useLog } from "@/providers/log.provider";
 import { useEffect, useState } from "react";
 import HistoryTable from "../logs/HistoryTable";
+import { getModuleLogs, HistoryLog } from "@/lib/logs";
 
 const ClientHistory = ({ clientIDs, modules }: { clientIDs: number[]; modules: string[] }) => {
-  const { getModuleLogs } = useLog();
   const [history, setHistory] = useState<HistoryLog[] | null>(null);
 
   useEffect(() => {

@@ -7,7 +7,6 @@ import { ToastProvider } from "./components/ui/toast";
 import { TooltipProvider } from "./components/ui/tooltip";
 import { Toaster } from "./components/ui/toaster";
 import ErrorPage from "./misc/ErrorPage";
-import { LogProvider } from "./providers/log.provider";
 import { SettingsProvider } from "./providers/settings.provider";
 import Changelog from "./misc/changelog";
 import Advisory from "./misc/advisory";
@@ -24,7 +23,6 @@ function App() {
     <>
       <Banner />
       <ToastProvider duration={3000}>
-        <LogProvider>
           <AuthProvider>
             <Advisory />
             <ThemeProvider defaultTheme="light" storage_key="crm-theme">
@@ -49,7 +47,7 @@ function App() {
               </TooltipProvider>
             </ThemeProvider>
           </AuthProvider>
-        </LogProvider>
+
       </ToastProvider>
       <Changelog />
     </>

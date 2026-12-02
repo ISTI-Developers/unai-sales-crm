@@ -1,8 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Company, newCompanyProps } from "@/interfaces/company.interface";
 import { SalesGroup } from "@/interfaces/user.interface";
-import { useLog } from "@/providers/log.provider";
 import { catchError, spAPI } from "@/providers/api";
+import { logActivity } from "@/lib/logs";
 
 export const useCompanies = () => {
   return useQuery({
@@ -54,7 +54,6 @@ export const useSalesUnits = () => {
 };
 
 export const useInsertCompany = () => {
-  const { logActivity } = useLog();
   const queryClient = useQueryClient();
 
   return useMutation({
@@ -85,7 +84,6 @@ export const useInsertCompany = () => {
 };
 
 export const useUpdateCompany = () => {
-  const { logActivity } = useLog();
   const queryClient = useQueryClient();
 
   return useMutation({
