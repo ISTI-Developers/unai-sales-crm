@@ -17,16 +17,32 @@ function SiteCombobox({ value, onValueSelect }: SiteComboboxProps) {
     const [inputValue, setInputValue] = useState("")
 
     const filteredSites = useMemo(() => {
-        if (!inputValue) return sites.slice(0, 50);
+        if (!inputValue.trim()) return sites.slice(0, 50);
 
-        const lower = inputValue.toLowerCase();
+        const query = inputValue.trim().toLowerCase();
+
         const fuse = new Fuse(sites, {
-            includeMatches: true,
             threshold: 0.3,
+            ignoreLocation: true,
             keys: ["site_code", "address", "area", "city"],
         });
-        console.log(fuse.search(lower).map(res => res.item));
-        return fuse.search(lower).map(res => res.item);
+
+        const exactMatches = sites.filter(site =>
+            [
+                site.site_code,
+                site.address,
+                site.area,
+                site.city,
+            ].some(value =>
+                value?.toLowerCase().includes(query)
+            )
+        );
+
+        const fuzzyMatches = fuse.search(query)
+            .map(result => result.item)
+            .filter(site => !exactMatches.includes(site));
+
+        return [...exactMatches, ...fuzzyMatches];
     }, [sites, inputValue]);
     return (
         <Popover open={open} onOpenChange={setOpen}>
