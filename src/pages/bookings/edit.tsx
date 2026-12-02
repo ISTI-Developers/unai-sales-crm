@@ -158,7 +158,7 @@ function Edit({ open, onOpenChange, booking, context }: EditProps) {
                                     <DateEffectivityForm booking={data} setBooking={setData} />
                                     <SitePicker booking={data} setBooking={setData} />
                                     <ContractRateForm booking={data} setBooking={setData} />
-                                    <ChangeOfContractForm booking={data} setBooking={setData} min={new Date} />
+                                    <ChangeOfContractForm booking={data} setBooking={setData} min={new Date(data.effectivity_date ?? booking.date_from)} />
                                 </> : <>
                                     <SalesUnitPicker booking={data} setBooking={setData} />
                                     <ContractRateForm booking={data} setBooking={setData} />
