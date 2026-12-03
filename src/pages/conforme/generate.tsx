@@ -10,13 +10,14 @@ import { useSitesMap } from '@/hooks/useSites';
 import SitesTab from './sites.generate';
 import PaymentTab from './payment.generate';
 import TermsTab from './terms.generate';
-import PagePreview from './page.preview';
 import { LEDBoards } from '@/data/LEDBoards';
 import LEDsTab from './leds.generate';
 import AcknowledgementTab from './acknowledgement.generate';
-import { GenerateConformeButton } from './print-button';
-import { generateConforme } from '@/lib/print';
+import { GenerateConformeButton, PrintButtonOptions } from './print-button';
 import { getDurationInDays, getMonthlyDuration } from '@/lib/utils';
+import { usePDFPreview } from './pdf.preview';
+import { AnimatePresence, motion } from 'framer-motion';
+import { Loader2 } from 'lucide-react';
 
 function GenerateConforme() {
     const params = useParams();
@@ -47,7 +48,13 @@ function GenerateConforme() {
         },
         external_signatory: []
     })
-
+    const [options, setOptions] = useState<PrintButtonOptions>({
+        displayRateCard: false,
+        displayTotalCost: false,
+        mergePackageCost: false,
+        removeVAT: false,
+    })
+    const [loadedUrl, setLoadedUrl] = useState<string>();
     const areAllDurationSame = useMemo(() => {
         const sites = conforme.sites;
         const leds = conforme.leds;
@@ -88,6 +95,14 @@ function GenerateConforme() {
         return sitesAreSimilar && ledsAreSimilar
     }, [conforme.leds, conforme.sites]);
 
+    
+
+    const { previewUrl: preview, isUpdating, jsPDFDoc } = usePDFPreview({
+        request_no: data?.request_no ?? "",
+        conforme,
+        options,
+        user,
+    });
     useEffect(() => {
         if (!data || !sites || isLoading || !user || initializedRef.current) return;
         const requestDetails = JSON.parse(data.details) as CartDetails;
@@ -178,15 +193,14 @@ function GenerateConforme() {
                         </div>
                     </div>
                     <GenerateConformeButton
-                        onGenerate={(options) => {
-                            console.log(data.request_no, conforme, options, user);
-                            generateConforme(data.request_no, conforme, options, user);
-                        }}
+                        onGenerate={setOptions}
+                        requestNo={data.request_no}
+                        doc={jsPDFDoc}
                         hasOfferedRate={conforme.sites.every(item => item.offered_rate !== 0)}
                         areAllDurationsSimilar={areAllDurationSame} />
                 </header>
-                <main className='grid grid-cols-2 print:block w-full gap-4'>
-                    <ScrollArea className='h-[80dvh] print:hidden'>
+                <main className='grid grid-cols-2 print:block w-full'>
+                    <ScrollArea className='h-[85dvh] print:hidden'>
                         <section className='p-4 pt-0 print:hidden'>
                             <Accordion defaultValue={['lessee', 'site', 'terms', 'sign']} type='multiple'>
                                 <AccordionItem value='lessee'>
@@ -218,10 +232,46 @@ function GenerateConforme() {
                             </Accordion>
                         </section>
                     </ScrollArea>
-                    <ScrollArea className='h-[80dvh]'>
-                        <section className="bg-zinc-200 p-4 flex flex-col gap-4 print:p-0 print:bg-white">
-                            <PagePreview conforme={conforme} />
+                    <ScrollArea className="h-[85dvh] w-full">
+                        <section className="h-[85dvh] p-4 print:p-0 print:bg-white">
+                            {preview && (
+                                <motion.iframe
+                                    key={preview}
+                                    src={`${preview}#toolbar=0&navpanes=0`}
+                                    onLoad={() => setLoadedUrl(preview)}
+                                    initial={{ opacity: 0 }}
+                                    animate={{
+                                        opacity: loadedUrl === preview ? 1 : 0,
+                                    }}
+                                    transition={{ duration: 0.25 }}
+                                    className="absolute inset-4 h-[calc(100%-2rem)] w-[calc(100%-2rem)] rounded-lg border-0 bg-white"
+                                    title="PDF Preview"
+                                />
+                            )}
+
+                            <AnimatePresence>
+                                {isUpdating && (
+                                    <motion.div
+                                        initial={{ opacity: 0 }}
+                                        animate={{ opacity: 1 }}
+                                        exit={{ opacity: 0 }}
+                                        className="absolute right-8 top-8 z-10 rounded-full bg-white/90 px-3 py-2 text-xs shadow"
+                                    >
+                                        <Loader2 className="mr-2 inline size-3 animate-spin" />
+                                        Updating preview...
+                                    </motion.div>
+                                )}
+                            </AnimatePresence>
                         </section>
+                        {/* <section className="h-[85dvh] p-4 print:p-0 print:bg-white">
+                            {preview && (
+                                <iframe
+                                    src={`${preview}#toolbar=0&navpanes=0&scrollbar=0`}
+                                    className="w-full h-full border-0 rounded-lg"
+                                    title="PDF Preview"
+                                />
+                            )}
+                        </section> */}
                     </ScrollArea>
                 </main>
             </div >
