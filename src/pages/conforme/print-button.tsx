@@ -1,10 +1,12 @@
 import { FileCheck2, InfoIcon, SettingsIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AlertDialog, AlertDialogAction, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import jsPDF from "jspdf";
+import { printConforme } from "@/lib/print";
 
 export interface PrintButtonOptions {
     displayRateCard: boolean;
@@ -18,10 +20,14 @@ interface GenerateConformeButtonProps {
     loading?: boolean;
     hasOfferedRate?: boolean
     areAllDurationsSimilar?: boolean
+    doc: jsPDF | undefined
+    requestNo: string
 }
 
 export function GenerateConformeButton({
     onGenerate,
+    doc,
+    requestNo = "",
     disabled = false,
     loading = false,
     hasOfferedRate = false,
@@ -33,6 +39,10 @@ export function GenerateConformeButton({
         mergePackageCost: false,
         removeVAT: false,
     })
+
+    useEffect(() => {
+        onGenerate(options)
+    }, [options])
 
     return (
         <div className="flex items-center gap-4">
@@ -119,7 +129,7 @@ export function GenerateConformeButton({
                 type="button"
                 disabled={disabled || loading}
                 className="gap-2 bg-main-100"
-                onClick={() => onGenerate(options)}
+                onClick={() => doc ? printConforme(requestNo, doc) : undefined}
             >
                 <FileCheck2 className="size-4" />
 

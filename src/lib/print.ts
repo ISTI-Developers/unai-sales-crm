@@ -210,6 +210,18 @@ class PDFLayout {
  */
 const decoratedPages = new Set<number>();
 
+export async function printConforme(request_no: string, doc: jsPDF) {
+  if (import.meta.env.DEV) {
+    const blobUrl = doc.output("bloburl");
+    window.open(blobUrl, "_blank");
+  } else {
+    /*
+     * Save
+     */
+    doc.save(`CE#${request_no}.pdf`);
+  }
+}
+
 export async function generateConforme(
   request_no: string,
   conforme: Conforme,
@@ -759,7 +771,10 @@ export async function generateConforme(
               ? []
               : doc.splitTextToSize(item.board_facing ?? "", maxWidth);
 
-            let addtValue = `FREE Inclusions\n${siteInstallations.get(item.site_code)}x Installation and Dismantling\n${freeSiteMaterialAddOns.get(item.site_code)}x Material Printing`;
+            let addtValue = `FREE Inclusions\n${siteInstallations.get(item.site_code)}x Installation and Dismantling\n`;
+            if (freeSiteMaterialAddOns.get(item.site_code)) {
+              addtValue += `${freeSiteMaterialAddOns.get(item.site_code)}x Material Printing`;
+            }
 
             if (isLED) {
               const hasPackageRate = item.package_rate > 0;
@@ -1423,14 +1438,23 @@ export async function generateConforme(
   );
   layout.move(8);
 
-  const internal = [
-    ...conforme.internal_signatory,
+  const signatories = await Promise.all(
+    conforme.internal_signatory.map(async (signatory) => ({
+      ...signatory,
+      signature: signatory.signature
+        ? await fileToBase64(signatory.signature)
+        : undefined,
+    })),
+  );
+
+  const internal: { name: string; title: string; signature?: string }[] = [
+    ...signatories,
     {
       name: "Michael San Mendoza",
       title: "Chief Commercial Officer",
+      signature: undefined,
     },
   ];
-
   const external = conforme.external_signatory;
 
   const rowCount = Math.max(internal.length, external.length);
@@ -1443,6 +1467,7 @@ export async function generateConforme(
     ["UNITED NEON ADVERTISING, INC.", conforme.business_name.toUpperCase()],
     ...Array.from({ length: rowCount }, () => ["", ""]),
   ];
+
   // SIGNATORIES
   addTable(
     doc,
@@ -1532,6 +1557,12 @@ export async function generateConforme(
         const x = data.cell.x;
         const y = data.cell.y + 20;
 
+        // Image
+
+        if (signatory.signature && typeof signatory.signature === "string") {
+          doc.addImage(signatory.signature, "PNG", x, y - 12.5, 25, 14);
+        }
+
         // Name
         toggleFont(doc, "bold");
         doc.setFontSize(8);
@@ -1550,22 +1581,24 @@ export async function generateConforme(
     true,
   );
 
-  if (import.meta.env.DEV) {
-    const blobUrl = doc.output("bloburl");
-    window.open(blobUrl, "_blank");
-  } else {
-    /*
-     * Save
-     */
-    doc.save(`CE#${request_no}.pdf`);
-  }
-
   decoratedPages.clear();
+  return doc;
 }
 
 /*
  * AutoTable helper
  */
+
+const fileToBase64 = (file: File): Promise<string> => {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+
+    reader.readAsDataURL(file);
+
+    reader.onload = () => resolve(reader.result as string);
+    reader.onerror = (error) => reject(error);
+  });
+};
 function addTable(
   doc: jsPDF,
   layout: PDFLayout,
