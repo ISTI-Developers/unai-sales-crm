@@ -13,7 +13,7 @@ const Conforme = () => {
     return (
         <Container title="Conforme" className='p-0'>
             <Helmet>
-                <title>Conforme | Sales Platform</title>
+                <title>Conforme | Approvals | Sales Platform</title>
             </Helmet>
             <Page className='space-y-4'>
                 <Routes>

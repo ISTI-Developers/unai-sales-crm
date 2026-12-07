@@ -185,7 +185,7 @@ const ModuleContainer = ({ modules, isLoading, permissions, setRole }: {
       const modulePermissions = permissions.length > 0 ? permissions.filter(perm => {
         const [mod] = perm.split(".");
 
-        return mod.toLowerCase() === module.name.toLowerCase();
+        return mod.toLowerCase().replace(/_/g, " ") === module.name.toLowerCase();
       }) : [];
       return <ModuleCard key={module.m_id} module={module} userPermissions={modulePermissions} setRole={setRole} />
     })}
@@ -237,7 +237,9 @@ const ModuleCard = ({ module, userPermissions, setRole }: { module: Modules; use
     });
   };
   const options = useMemo(() => {
-    const currentPermissions = [...permissionMap.keys()].filter(key => key.toLowerCase().startsWith(module.name.toLowerCase()))
+    const currentPermissions = [...permissionMap.keys()].filter(key => key.toLowerCase().startsWith(module.name.toLowerCase().replace(/ /g, "_")))
+
+    console.log(module.name, currentPermissions);
     return currentPermissions.map(permission => ({
       value: permission,
       label: permissionMap.get(permission)

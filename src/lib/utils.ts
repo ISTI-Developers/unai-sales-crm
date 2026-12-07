@@ -219,6 +219,14 @@ export const getTotalMonthly = (
 ) => {
   return amount * getMonthlyDuration(from, to);
 };
+
+export const areDurationsEqual = <T>(items: T[], getDuration: (item: T) => number) => {
+  if (items.length <= 1) return true;
+
+  const firstDuration = getDuration(items[0]);
+
+  return items.every((item) => getDuration(item) === firstDuration);
+};
 export const getMonthlyDuration = (from: Date | string, to: Date | string) => {
   return differenceInCalendarMonths(addDays(new Date(to), 1), new Date(from));
 };
