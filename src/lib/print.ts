@@ -666,8 +666,10 @@ export async function generateConforme(
         if (options.mergePackageCost) {
           rentalCost = items.reduce((acc, item) => {
             if (item.type === "SITE") {
+              console.log(item.monthly_rate);
               acc += item.monthly_rate;
             } else if (item.type === "LED") {
+              if(item.is_free) return acc;
               const duration = getDurationInDays(item.start, item.end);
               const spots = item.spots_count;
               const package_rate = item.package_rate;
@@ -1104,6 +1106,8 @@ export async function generateConforme(
                 }
               }
             }
+
+            console.log(text)
 
             const displayText = text;
 

@@ -14,7 +14,7 @@ import { LEDBoards } from '@/data/LEDBoards';
 import LEDsTab from './leds.generate';
 import AcknowledgementTab from './acknowledgement.generate';
 import { GenerateConformeButton, PrintButtonOptions } from './print-button';
-import { getDurationInDays, getMonthlyDuration } from '@/lib/utils';
+import { areDurationsEqual, getDurationInDays, getMonthlyDuration } from '@/lib/utils';
 import { usePDFPreview } from './pdf.preview';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Loader2 } from 'lucide-react';
@@ -56,46 +56,21 @@ function GenerateConforme() {
     })
     const [loadedUrl, setLoadedUrl] = useState<string>();
     const areAllDurationSame = useMemo(() => {
-        const sites = conforme.sites;
-        const leds = conforme.leds;
+        const { sites, leds } = conforme;
 
-        if (sites.length <= 1 || leds.length <= 1) return true;
-
-        const firstSite = getMonthlyDuration(
-            sites[0].start,
-            sites[0].end,
+        const sitesAreSimilar = areDurationsEqual(
+            sites,
+            (site) => getMonthlyDuration(site.start, site.end),
         );
-        let firstLED = getDurationInDays(leds[0].start, leds[0].end);
 
-        if (firstLED % 30 !== 0) return false;
+        const ledsAreSimilar = areDurationsEqual(
+            leds,
+            (led) => getDurationInDays(led.start, led.end),
+        );
 
-        firstLED = firstLED / 30;
+        return sitesAreSimilar && ledsAreSimilar;
+    }, [conforme]);
 
-        const sitesAreSimilar = sites.every((site) => {
-            const duration = getMonthlyDuration(
-                site.start,
-                site.end,
-            );
-
-            return duration === firstSite;
-        });
-
-        const ledsAreSimilar = leds.every((led) => {
-            const duration = getDurationInDays(
-                led.start,
-                led.end,
-            );
-
-            if (duration % 30 !== 0) return false;
-
-
-            return duration / 30 === firstLED;
-        });
-
-        return sitesAreSimilar && ledsAreSimilar
-    }, [conforme.leds, conforme.sites]);
-
-    
 
     const { previewUrl: preview, isUpdating, jsPDFDoc } = usePDFPreview({
         request_no: data?.request_no ?? "",
