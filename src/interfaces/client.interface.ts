@@ -159,6 +159,33 @@ export interface ClientForm {
   is_parent: boolean;
   parent_name?: string;
 }
+export interface ClientContact {
+  name: string;
+  designation: string;
+  contact_number: string;
+  email_address: string;
+  source: string;
+  birthday: string;
+  is_primary: boolean;
+}
+export interface ClientTagForm {
+  name: string;
+  industry: number | null;
+  brand: string;
+  company: string;
+  sales_unit: string;
+  account_executive: List[] | string[];
+  status: number | null;
+  mediums: List[] | string[];
+  contact_persons: ClientContact[];
+  address: string;
+  type: number | null;
+  initial_transaction: string;
+  is_parent: boolean;
+  parent_name?: string;
+  source: "pool" | "new";
+  source_id: number | null;
+}
 export interface ClientUpload {
   client: string;
   brand: string;

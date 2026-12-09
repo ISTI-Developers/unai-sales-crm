@@ -4,6 +4,7 @@ import { catchError, spAPI as api } from "@/providers/api";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "./use-toast";
 import { useAuth } from "@/providers/auth.provider";
+import { ClientTagForm } from "@/interfaces/client.interface";
 
 export const useRequests = (formID: number) => {
     const { user } = useAuth();
@@ -56,6 +57,38 @@ export const useInsertRequest = () => {
                 description: "Your request has been saved."
             })
             queryClient.refetchQueries({ queryKey: ['requests', 1] })
+
+        },
+        onError: catchError,
+    });
+};
+
+interface RequestData {
+    form_id: number;
+    user_id: number;
+    token: string;
+    details: string;
+}
+export const useInsertTaggingRequest = () => {
+    const { user } = useAuth()
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: async (data: RequestData) => {
+            const formdata = new FormData();
+            formdata.append("data", JSON.stringify(data));
+            const response = await api.post<DefaultResponse<{ request_no: string }>>(`requests`, formdata);
+
+            return response.data;
+        },
+        onSuccess: (_, variables) => {
+            const details = JSON.parse(variables.details) as ClientTagForm;
+            toast({
+                variant: "success",
+                description: "Your request has been saved."
+            })
+            queryClient.refetchQueries({ queryKey: ['requests', 2] })
+            queryClient.refetchQueries({ queryKey: ["clients", user?.ID] })
+            queryClient.refetchQueries({ queryKey: ["clients", user?.ID, details.source_id] })
 
         },
         onError: catchError,

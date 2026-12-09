@@ -17,7 +17,6 @@ import { cn } from "@/lib/utils";
 import { AnimatePresence, motion } from "framer-motion";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
 interface NavLinkProps {
-  hasSeparator: boolean | undefined;
   handler: string;
   icon: LucideIcon;
   title: string;
@@ -85,7 +84,7 @@ const NavList = () => {
       <ul className="py-4 flex flex-col gap-2">
         {links.filter(link => import.meta.env.MODE !== "development" ? link.handler !== "/new" : link).map(
           (
-            { id, handler, title, icon: Icon, hasSeparator, isActive },
+            { id, handler, title, icon: Icon, isActive },
             index
           ) => {
             return (
@@ -99,12 +98,11 @@ const NavList = () => {
                 )}
               >
                 <NavLink
-                  hasSeparator={hasSeparator}
                   handler={handler}
                   title={title}
                   icon={Icon}
                 />
-                {(hasSeparator || index + 1 === links.length) && (
+                {(index + 1 === links.length) && (
                   <Separator
                     className={cn(
                       "bg-main-100 h-0.5",
@@ -125,7 +123,6 @@ const NavList = () => {
 };
 
 const NavLink = ({
-  hasSeparator,
   handler,
   icon: Icon,
   title,
@@ -140,7 +137,6 @@ const NavLink = ({
           className={cn(
             "justify-start gap-4 capitalize group hover:bg-red-400 px-3",
             isCollapsed ? "w-fit" : " w-full",
-            hasSeparator && "mb-4",
             !isCollapsed &&
               ((title === "dashboard" && pathname === "/") ||
                 pathname.match(title))
