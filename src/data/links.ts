@@ -22,7 +22,7 @@ const useLinks = () => {
     return modules.some(
       (module) =>
         module.name.toLowerCase().includes(title.toLowerCase()) &&
-        module.status === "active"
+        module.status === "active",
     );
   };
 
@@ -33,14 +33,15 @@ const useLinks = () => {
 
     const { permissions } = currentUserRole;
 
-    if(!permissions) return [];
+    if (!permissions) return [];
+
     return linkDefinitions
       .filter((def) => {
         const matchRole = permissions.find((permission) => {
           const [module, action] = permission.split(".");
           return (
-            module.toLowerCase() === def.title.toLowerCase() &&
-            action.includes("view")
+            module.toLowerCase().replace(/_/g, " ") ===
+              def.title.toLowerCase() && action.includes("view")
           );
         });
 

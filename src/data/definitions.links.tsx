@@ -18,6 +18,7 @@ import {
   Plane,
   Bus,
   Signature,
+  BriefcasePlusIcon,
   // Signature,
   // PackageCheck,
 } from "lucide-react";
@@ -32,6 +33,7 @@ const Bookings = lazy(() => import("@/views/Bookings"));
 const Reports = lazy(() => import("@/views/Reports"));
 const Meetings = lazy(() => import("@/views/Meetings"));
 const Conforme = lazy(() => import("@/views/Conforme"));
+const ClientTagging = lazy(() => import("@/views/approvals/ClientTagging"));
 // const LRT = lazy(() => import("@/views/LRT"));
 // const Availability = lazy(() => import("@/views/Availability"));
 // const Contracts = lazy(() => import("@/views/UTASIContracts"));
@@ -63,6 +65,7 @@ export const linkDefinitions: LinkDefinitions[] = [
   { title: "reports", handler: "/reports", icon: FileChartColumnIncreasing, group: 'clients', element: Reports, },
   { title: "meetings", handler: "/meetings", icon: NotepadText, group: 'clients', element: Meetings, },
   { title: "Conforme", handler: "/conforme", icon: Signature, group: 'approvals', element: Conforme, },
+  { title: "Client Tagging", handler: "/client_tagging", icon: BriefcasePlusIcon, group: 'approvals', element: ClientTagging, },
 
   // { title: "LRT", handler: "/lrt", icon: TrainFront, group: 'asset', element: LRT, },
   { title: "MCIA", handler: "/mcia", icon: Plane, group: 'asset', element: Meetings, },

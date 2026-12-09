@@ -5,13 +5,15 @@ import { ClientCombobox } from "../ui/client-combo-box";
 const ClientNameField = ({
   name,
   setName,
-  isParentClients
+  isParentClients,
+  poolOnly = false
 }: {
   name: string;
   setName: (name: string) => void;
   isParentClients?: boolean
+  poolOnly?: boolean
 }) => {
-  const { data: clients, isLoading } = useClientNames();
+  const { data: clients, isLoading } = useClientNames(poolOnly);
 
   const options = useMemo(() => {
     if (!clients || isLoading) return [];

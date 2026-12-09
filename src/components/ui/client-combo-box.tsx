@@ -62,7 +62,6 @@ export function ClientCombobox({ clients, value, onChange }: ClientComboboxProps
                         value={inputValue}
                         onValueChange={setInputValue}
                         onKeyDown={(e) => {
-                            console.log(e.key)
                             if (e.key === "Enter") {
                                 setInputValue(e.currentTarget.value)
                                 onChange(e.currentTarget.value)

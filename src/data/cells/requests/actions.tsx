@@ -3,16 +3,18 @@ import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useRecallRequest } from "@/hooks/useRequests";
 import { RequestTable } from "@/interfaces/requests.interface";
+import { useAuth } from "@/providers/auth.provider";
 import { CellContext } from "@tanstack/react-table"
 import { FileSymlinkIcon, Undo2Icon } from "lucide-react";
 import { Link } from "react-router-dom";
 
 function Actions({ row }: CellContext<RequestTable, unknown>) {
+    const { user } = useAuth();
     const request = row.original;
     const { mutate: recallRequest, isPending } = useRecallRequest();
     return (
         <div>
-            {request.status !== 1 &&
+            {user?.ID === request.user_id && request.status !== 1 &&
                 <AlertDialog>
                     <Tooltip>
                         <TooltipTrigger asChild>
@@ -37,7 +39,7 @@ function Actions({ row }: CellContext<RequestTable, unknown>) {
                     </AlertDialogContent>
                 </AlertDialog>
             }
-            {request.status === 1 &&
+            {request.status === 1 && request.form_id === 1 &&
                 <Tooltip>
                     <TooltipTrigger asChild>
                         <Button asChild variant="ghost" size="icon" className="size-7 text-sky-400 hover:text-sky-400">

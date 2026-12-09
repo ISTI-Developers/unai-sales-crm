@@ -24,14 +24,15 @@ export const useClients = () => {
     enabled: !!user
   });
 };
-export const useClientNames = () => {
+export const useClientNames = (pool_only?: boolean) => {
   const { user } = useAuth();
   return useQuery({
-    queryKey: ["clients", user?.ID, "name-only"],
+    queryKey: ["clients", user?.ID, "name-only", { pool_only }],
     queryFn: async () => {
       const response = await spAPI.get<ClientName[]>("clients", {
         params: {
-          name_only: true
+          name_only: true,
+          pool_only: pool_only ?? false
         }
       });
       return response.data;
@@ -59,8 +60,9 @@ export const useAEClients = (ae?: number) => {
 };
 
 export const useClient = (id: string | null) => {
+  const { user } = useAuth();
   return useQuery({
-    queryKey: ["clients", id],
+    queryKey: ["clients", user?.ID, id],
     queryFn: async () => {
       const response = await spAPI.get<ClientInformation>(`clients?id=${id}`);
       return response.data;
@@ -71,6 +73,7 @@ export const useClient = (id: string | null) => {
 };
 
 export const useCreateClient = <TData = unknown>() => {
+  const { user } = useAuth()
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (data: TData) => {
@@ -82,7 +85,7 @@ export const useCreateClient = <TData = unknown>() => {
       return response.data;
     },
     onSuccess: () => {
-      queryClient.refetchQueries({ queryKey: ["clients"] });
+      queryClient.refetchQueries({ queryKey: ["clients", user?.ID] });
     },
     onError: catchError,
   });

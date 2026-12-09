@@ -24,7 +24,7 @@
   }
 
   body {
-    @apply bg-base w-screen h-screen;
+    @apply bg-base w-screen h-screen print:m-0;
   }
   .dark {
     --sidebar-background: 240 5.9% 10%;
@@ -50,6 +50,37 @@
   }
   .mainArea.collapsed {
     @apply lg:w-[calc(100%-5rem)] lg:left-[5rem];
+  }
+}
+/* @media print {
+  body > * {
+    display: none !important;
+  }
+
+} */
+.container-parent {
+  container-type: inline-size;
+  width: 100%;
+}
+.container-layout {
+  margin-inline: auto;
+  transition: all 200ms ease-out;
+  width: 100%;
+}
+
+@container (min-width: 1024px) {
+  .container-layout {
+    max-width: 864px;
+  }
+}
+@container (min-width: 1280px) {
+  .container-layout {
+    max-width: 1024px;
+  }
+}
+@container (min-width: 1536px) {
+  .container-layout {
+    max-width: 1440px;
   }
 }
 .ProseMirror {
