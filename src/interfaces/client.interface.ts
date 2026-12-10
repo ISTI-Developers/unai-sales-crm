@@ -37,6 +37,86 @@ export interface Medium {
   code: string | null;
   name: string;
 }
+
+export interface TempClientInformation {
+  client_id: 2981;
+  name: "AIA Philippines";
+  is_parent: 0;
+  parent_name: null;
+  parent_id: null;
+  industry: 17;
+  brand: "AIA ";
+  company_id: 5;
+  company: "United Neon Advertising, Inc.";
+  sales_unit_id: 24;
+  sales_unit: "SU 1";
+  account_image: "JANESS.png";
+  status: 44;
+  tags: null;
+  address: "";
+  type: 42;
+  created_at: "2026-05-17 22:46:46";
+  industry_name: "OTHERS";
+  type_name: "DIRECT";
+  source_name: "---";
+  status_name: "HOT";
+  mediums: [
+    {
+      cm_id: 7662;
+      client_id: 2981;
+      medium_id: 1;
+      name: "Billboard";
+    },
+    {
+      cm_id: 7663;
+      client_id: 2981;
+      medium_id: 2;
+      name: "LED / Gantry";
+    },
+    {
+      cm_id: 7664;
+      client_id: 2981;
+      medium_id: 4;
+      name: "3D LED Billboard";
+    },
+  ];
+  contact_persons: [
+    {
+      ID: 2966;
+      name: "Annika Bengzon";
+      designation: "Media Executive";
+      contact_number: "09285048021";
+      email_address: "annika-fa.bengzon@aia.com";
+      birthday: null;
+      is_primary: 1;
+      source: 52;
+      client_id: 2981;
+    },
+  ];
+  account_executives: [
+    {
+      client_account_id: 3090;
+      account_id: 77;
+      account_executive: "Janess Claire Cruz";
+      alias: "JTC";
+      sales_unit: "SU 1";
+      sales_unit_id: 24;
+    },
+  ];
+}
+
+export interface ContactPerson {
+  ID: number;
+  name: string;
+  designation: string;
+  contact_number: string | null;
+  email_address: string | null;
+  birthday: string | null;
+  is_primary: boolean;
+  source: number | null;
+  client_id: number;
+}
+
 export interface ClientInformation {
   client_id: number;
   name: string;
@@ -51,6 +131,7 @@ export interface ClientInformation {
   sales_unit: string;
   tags: number | null;
   client_account_id: number;
+  contact_persons: ContactPerson[];
   contact_id: number;
   contact_person: string;
   designation: string;
