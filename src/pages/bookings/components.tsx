@@ -32,10 +32,11 @@ export const SalesUnitPicker = ({
 
         const aes: List[] = users
             .filter(
-                (item) =>
-                    item.company?.ID === user.company?.ID &&
-                    item.sales_unit !== null
-            )
+                (item) => {
+                    return item.company?.ID === user.company?.ID &&
+                        item.sales_unit !== null && item.status === "active"
+
+                })
             .map((item) => {
                 const name = capitalize(
                     `${item.first_name} ${item.last_name}`
