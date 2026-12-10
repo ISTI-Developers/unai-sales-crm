@@ -108,6 +108,36 @@ export const useBatchInsertClients = () => {
   });
 };
 
+export const useUpdateContactPerson = <TData = unknown>(ID: string | null) => {
+  const { user } = useAuth();
+
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (data: TData) => {
+      if (!user) {
+        throw new Error("User not found");
+      }
+      const formdata = new FormData();
+      formdata.append("data", JSON.stringify(data));
+
+      const response = await spAPI.put<DefaultResponse>(`clients`, {
+        data: JSON.stringify(data),
+        action: "update-contact",
+        id: ID,
+        logger: user.ID,
+      });
+
+      return response.data;
+    },
+    onSuccess: () => {
+      queryClient.refetchQueries({ queryKey: ["clients"] });
+      queryClient.refetchQueries({ queryKey: ["clients", ID] });
+      queryClient.refetchQueries({ queryKey: ["reports", "client", ID] });
+    },
+    onError: catchError,
+  });
+};
 export const useUpdateClient = <TData = unknown>(ID: string | null) => {
   const { user } = useAuth();
 
