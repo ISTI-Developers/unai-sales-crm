@@ -497,6 +497,37 @@ export async function generateConforme(
     ...endColumn,
   ];
 
+  const rentalCost = options.mergePackageCost
+    ? items.reduce((acc, item) => {
+        if (item.type === "SITE") {
+          acc += item.monthly_rate;
+        } else if (item.type === "LED") {
+          if (item.is_free) return acc;
+          const duration = getDurationInDays(item.start, item.end);
+          const spots = item.spots_count;
+          const package_rate = item.package_rate;
+          if (package_rate !== 0) {
+            acc += (package_rate / duration) * 30;
+          } else {
+            acc += spots * item.spots_price * 30;
+          }
+        }
+        return acc;
+      }, 0)
+    : 0;
+
+  let pageBounds: {
+    left: number;
+    right: number;
+    top: number;
+    bottom: number;
+  } | null = null;
+  let rentalBounds: {
+    x: number;
+    top: number;
+    bottom: number;
+    width: number;
+  } | null = null;
   addTable(
     doc,
     layout,
@@ -509,6 +540,9 @@ export async function generateConforme(
         fontSize: 6,
         cellPadding: 0,
       },
+      rowPageBreak: "avoid",
+      showHead: "everyPage",
+      tableLineWidth: 0, // Outer border is drawn once per page.
 
       columnStyles:
         options.displayRateCard || options.displayTotalCost
@@ -524,7 +558,43 @@ export async function generateConforme(
         fontSize: 8,
         cellPadding: 0,
       },
+      didDrawPage: () => {
+        if (rentalBounds) {
+          const { x, top, bottom, width } = rentalBounds;
 
+          // Vertical separator
+          doc.setDrawColor(158, 158, 158);
+          doc.setLineWidth(0.1);
+          doc.line(x, top, x, bottom);
+
+          // Rental cost
+          toggleFont(doc);
+          doc.setFontSize(7.5);
+          doc.setTextColor(0, 0, 0);
+
+          const displayText = `${formatAmount(
+            rentalCost / (isDollar ? rate : 1),
+            { currency: isDollar ? "USD" : "PHP" },
+          )}/mo.`;
+
+          doc.text(displayText, x + width - 2, (top + bottom) / 2, {
+            align: "right",
+            baseline: "middle",
+          });
+        }
+
+        // Reset boundaries for the next page
+        rentalBounds = null;
+
+        // Draw the outer border using actual rendered cell coordinates.
+        if (pageBounds) {
+          const { left, right, top, bottom } = pageBounds;
+          doc.setDrawColor(158, 158, 158);
+          doc.setLineWidth(0.2);
+          doc.rect(left, top, right - left, bottom - top);
+        }
+        pageBounds = null;
+      },
       didParseCell: (data) => {
         if (data.section === "head") {
           data.cell.text = [];
@@ -549,22 +619,31 @@ export async function generateConforme(
             }
           }
           if (column === "rental cost") {
-            if (data.row.index === 0) {
-              data.cell.rowSpan = body.length;
-            } else {
-              data.cell.text = [];
-            }
+            data.cell.text = [];
           }
         }
       },
 
       didDrawCell: (data) => {
-        if (data.section === "head" && data.row.index === 0) {
-          tableTop = data.cell.y;
+        const cell = data.cell;
+        if (!pageBounds) {
+          pageBounds = {
+            left: cell.x,
+            right: cell.x + cell.width,
+            top: cell.y,
+            bottom: cell.y + cell.height,
+          };
+        } else {
+          pageBounds.left = Math.min(pageBounds.left, cell.x);
+          pageBounds.right = Math.max(pageBounds.right, cell.x + cell.width);
+          pageBounds.top = Math.min(pageBounds.top, cell.y);
+          pageBounds.bottom = Math.max(pageBounds.bottom, cell.y + cell.height);
         }
-
+        if (data.section === "head" && data.row.index === 0) {
+          tableTop = cell.y;
+        }
         if (data.section === "body") {
-          tableBottom = data.cell.y + data.cell.height;
+          tableBottom = Math.max(pageBounds.bottom, cell.y + cell.height);
         }
         if (data.section === "head") {
           const headersArray = head;
@@ -621,22 +700,10 @@ export async function generateConforme(
           }
           return;
         }
-        if (
-          data.section === "body" &&
-          columns[data.column.index] === "rental cost" &&
-          data.row.index === 0
-        ) {
-          const x = data.cell.x;
-
-          doc.setDrawColor(158, 158, 158);
-          doc.setLineWidth(0.1);
-
-          doc.line(x, data.cell.y, x, data.cell.y + data.cell.height);
-        }
         if (data.section !== "body") return;
         const colIndex = data.column.index;
         const row = data.row.index;
-        if (colIndex === 0 && row < data.table.body.length - 1) {
+        if (colIndex === 0 && row < body.length - 1) {
           const lineY = data.cell.y + data.cell.height;
           const tableLeft = data.cell.x;
 
@@ -660,28 +727,8 @@ export async function generateConforme(
           doc.line(tableLeft, lineY, lineRight, lineY);
         }
 
-        let rentalCost = 0;
         const item = items[row];
-
-        if (options.mergePackageCost) {
-          rentalCost = items.reduce((acc, item) => {
-            if (item.type === "SITE") {
-              console.log(item.monthly_rate);
-              acc += item.monthly_rate;
-            } else if (item.type === "LED") {
-              if(item.is_free) return acc;
-              const duration = getDurationInDays(item.start, item.end);
-              const spots = item.spots_count;
-              const package_rate = item.package_rate;
-              if (package_rate !== 0) {
-                acc += (package_rate / duration) * 30;
-              } else {
-                acc += spots * item.spots_price * 30;
-              }
-            }
-            return acc;
-          }, 0);
-        }
+        if (!item) return;
 
         const x = data.cell.x;
         const y = data.cell.y;
@@ -756,14 +803,33 @@ export async function generateConforme(
             break;
           }
           case "details": {
-            if (isAddOn) return;
-
             const padding = 2;
             const x = data.cell.x + padding;
             const maxWidth = data.cell.width - padding * 2;
 
             toggleFont(doc);
             doc.setFontSize(7);
+
+            if (isAddOn) {
+              // const y = data.cell.y;
+              // if (item.type === "PAID_ADD_ON") {
+              //   const boards = items.filter(i => i.type === "SITE" || i.type === "LED");
+              //   const boardAddOns = 
+              //   const paid = item.paid;
+              //   const text = `${paid}x MATERIAL PRINTING`;
+              //   const lines = doc.splitTextToSize(text, width - padding * 2);
+              //   const lineHeight = 3;
+
+              //   const textHeight = lines.length * lineHeight;
+
+              //   const textY = y + (height - textHeight) / 2 + lineHeight - 0.5;
+
+              //   doc.text(lines, x + padding, textY, {
+              //     align: "left",
+              //   });
+              // }
+              break;
+            }
 
             const value1 = doc.splitTextToSize(item.address ?? "", maxWidth);
 
@@ -1034,22 +1100,16 @@ export async function generateConforme(
             break;
           }
           case "rental cost": {
-            toggleFont(doc);
-            doc.setFontSize(7.5);
-
-            const displayText = `${formatAmount(rentalCost / (isDollar ? rate : 1), { currency: isDollar ? "USD" : "PHP" })}/mo.`;
-
-            const padding = 2;
-
-            doc.text(
-              displayText,
-              data.cell.x + data.cell.width - padding,
-              data.cell.y + data.cell.height / 2,
-              {
-                align: "right",
-                baseline: "middle",
-              },
-            );
+            if (!rentalBounds) {
+              rentalBounds = {
+                x,
+                top: y,
+                bottom: y + height,
+                width,
+              };
+            } else {
+              rentalBounds.bottom = Math.max(rentalBounds.bottom, y + height);
+            }
 
             break;
           }
@@ -1107,8 +1167,6 @@ export async function generateConforme(
               }
             }
 
-            console.log(text)
-
             const displayText = text;
 
             const padding = 2;
@@ -1134,7 +1192,7 @@ export async function generateConforme(
   doc.setDrawColor(158, 158, 158);
   doc.setLineWidth(0.1);
 
-  doc.rect(MARGIN, tableTop, CONTENT.width, tableBottom - tableTop);
+  // doc.rect(MARGIN, tableTop, CONTENT.width, tableBottom - tableTop);
   layout.move(2.5);
   const parts = [
     { text: "NOTE: All amounts are ", bold: false },
@@ -1155,9 +1213,9 @@ export async function generateConforme(
 
     currentX += doc.getTextWidth(part.text);
   }
-  const rentalCost = getSubTotal(conforme);
+  const rental_cost = getSubTotal(conforme);
   const productionCost = getTotalProductionCost(conforme);
-  const subTotal = rentalCost + productionCost;
+  const subTotal = rental_cost + productionCost;
   const vat = getVat(subTotal);
   const grandTotal = options.removeVAT || isDollar ? subTotal : subTotal + vat;
   addTable(
@@ -1167,7 +1225,7 @@ export async function generateConforme(
       body: [
         [
           "RENTAL COST",
-          formatAmount(rentalCost / (isDollar ? rate : 1), {
+          formatAmount(rental_cost / (isDollar ? rate : 1), {
             currency: isDollar ? "USD" : "PHP",
           }),
         ],
