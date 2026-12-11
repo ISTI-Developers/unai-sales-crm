@@ -2,7 +2,7 @@ import { DefaultResponse } from "@/interfaces";
 import { Booking, BookingContext, BookingForm, BookingHistory, TaggedBooking } from "@/interfaces/bookings.interface";
 import { spAPI as api, catchError } from "@/providers/api";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { addDays, differenceInCalendarDays, endOfDay, format, startOfDay } from "date-fns";
+import { addDays, areIntervalsOverlapping, differenceInCalendarDays, endOfDay, format, parseISO, startOfDay } from "date-fns";
 import { toast } from "../use-toast";
 
 const v = "v2";
@@ -220,10 +220,6 @@ const getSupersededIds = (bookings: Booking[]) => {
     for (const booking of bookings) {
         /*
          * 1. Addendum supersedes its previous booking.
-         *
-         * NEW
-         *   ↓ CONTRACT EXTENSION
-         * NEW + CONTRACT EXTENSION
          */
         const previous = getPreviousBooking(booking, bookings);
 
@@ -234,12 +230,6 @@ const getSupersededIds = (bookings: Booking[]) => {
         /*
          * 2. PRE-TERMINATION supersedes the booking
          *    with the same contract start.
-         *
-         * RENEWAL
-         * 01/01/2026 → 12/31/2026
-         *
-         * PRE-TERMINATION
-         * 01/01/2026 → 10/15/2026
          */
         if (booking.booking_status === "PRE-TERMINATION") {
             const terminatedBooking = bookings
@@ -255,6 +245,34 @@ const getSupersededIds = (bookings: Booking[]) => {
 
             if (terminatedBooking) {
                 supersededIds.add(terminatedBooking.ID);
+            }
+        }
+
+        /*
+         * 3. RENEWAL supersedes earlier NEW bookings
+         *    with overlapping contract periods.
+         */
+        if (["RENEWAL", "NEW"].includes(booking.booking_status)) {
+            const supersededBookings = bookings.filter(previous =>
+                previous.ID < booking.ID &&
+                previous.site_code === booking.site_code &&
+                previous.booking_status === "NEW" &&
+                previous.date_from >= booking.date_from &&
+                areIntervalsOverlapping(
+                    {
+                        start: parseISO(previous.date_from),
+                        end: parseISO(previous.date_to),
+                    },
+                    {
+                        start: parseISO(booking.date_from),
+                        end: parseISO(booking.date_to),
+                    },
+                    { inclusive: true }
+                )
+            );
+
+            for (const superseded of supersededBookings) {
+                supersededIds.add(superseded.ID);
             }
         }
     }
@@ -430,7 +448,7 @@ export const getCurrentBooking = (bookings: TaggedBooking[]) => {
         if (isQueueing(next)) {
             return next;
         }
-        
+
         if (differenceInCalendarDays(new Date(next.date_from), new Date()) < 30) {
             return next;
         }
@@ -472,6 +490,7 @@ export const getDisplayStatus = (
         return "PRE-TERMINATED";
     }
 
+    console.log(context.supersededIds);
     if (context.supersededIds.has(item.ID)) {
         return "STOPPED";
     }
