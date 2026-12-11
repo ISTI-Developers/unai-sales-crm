@@ -107,14 +107,13 @@ const ManageClient = () => {
               <TabsList>
                 <TabsTrigger value="Contact">Contact Person</TabsTrigger>
               </TabsList>
-              <TabsContent value="Contact">
-                <ContactsTab client={client} />
-              </TabsContent>
+              <ContactsTab client={client} />
+
             </Tabs>
           </footer>
         </section>
         <section id="client-activities">
-          <Tabs value={tab} onValueChange={setTab}>
+          <Tabs value={tab} onValueChange={setTab} className="relative">
             <TabsList className="w-full justify-between bg-white">
               <div className="bg-zinc-50 flex justify-between rounded-lg">
                 <TabsTrigger value="reports">Weekly Activities</TabsTrigger>
