@@ -6,27 +6,50 @@ import { columns, SiteAvailabilityWithStatus } from '@/data/sitePicker.columns';
 import { useResponsiveTable } from '@/hooks/use-responsive-table';
 import useAvailableSites from '@/hooks/useAvailableSites'
 import { useImage, useThumbnail } from '@/hooks/useSites';
-import { Cart, SiteRow } from '@/interfaces/requests.interface';
+import { SiteRow } from '@/interfaces/requests.interface';
 import { cn, getCost, getSiteInstallationCost } from '@/lib/utils';
-import { addDays, differenceInCalendarDays, format, isBefore } from 'date-fns';
+import { addDays, differenceInCalendarDays, format } from 'date-fns';
 import { useInView } from 'framer-motion';
 import { CircleCheck, ImageOff, Loader2, PlusIcon } from 'lucide-react';
 import { Dispatch, SetStateAction, useEffect, useMemo, useRef, useState } from 'react';
 import { siteGlobalFilter } from './sites-picker.filter';
 import { Badge } from '@/components/ui/badge';
-import { getBookingContext, getCurrentBooking, isQueueing } from '@/hooks/v2/useBookings';
+import { getBookingContext, isQueueing } from '@/hooks/v2/useBookings';
+import { TaggedBooking } from '@/interfaces/bookings.interface';
 
 interface SitesPickerProps {
     cartSites: SiteRow[];
-    setCart: Dispatch<SetStateAction<Cart>>;
+    onChange: (sites: SiteRow[]) => void;
 }
 
 const INITIAL_LIMIT = 30;
 
-function SitesPicker({ cartSites, setCart }: SitesPickerProps) {
+const getStartDate = (bookings: TaggedBooking[]) => {
+    const { current, next } = getBookingContext(bookings);
+    if (next) {
+        if (next.booking_status === "RENEWAL") {
+            console.log('next')
+            return new Date(next.date_to);
+        }
+        
+        if (isQueueing(next) || differenceInCalendarDays(new Date(next.date_from), new Date()) < 30) {
+            console.log('current', current)
+            return new Date(current?.date_from ?? new Date());
+        }
+    }
+    console.log('current from')
+    return new Date(current?.date_from ?? new Date())
+}
+function SitesPicker({ cartSites, onChange }: SitesPickerProps) {
     const sites = useAvailableSites();
     const [open, setOpen] = useState(false);
     const [selectedSites, setSelectedSites] = useState<SiteAvailabilityWithStatus[]>([])
+
+    const selectedCodes = useMemo(() => {
+        return new Set(
+            cartSites.map(item => item.site.site_code)
+        );
+    }, [cartSites]);
 
     const filteredSites = useMemo(() => {
         const availableSites: SiteAvailabilityWithStatus[] = sites.map(site => {
@@ -87,11 +110,6 @@ function SitesPicker({ cartSites, setCart }: SitesPickerProps) {
 
         });
 
-        // selected sites
-        const selectedCodes = new Set(
-            cartSites.map(site => site.site.site_code)
-        );
-
         const sortSelectedFirst = (sites: SiteAvailabilityWithStatus[]) => {
             return [...sites].sort((a, b) => {
                 const aSelected = selectedCodes.has(a.site_code);
@@ -102,13 +120,14 @@ function SitesPicker({ cartSites, setCart }: SitesPickerProps) {
         };
 
         return sortSelectedFirst(availableSites)
-    }, [sites, cartSites]);
+    }, [sites, selectedCodes]);
 
     const { table, setGlobalFilter, globalFilter } = useResponsiveTable<SiteAvailabilityWithStatus, unknown>({ data: filteredSites, columns, size: INITIAL_LIMIT, globalFilterFn: siteGlobalFilter })
 
     const onSelectSites = () => {
         const sites = selectedSites.map(site => {
-            const booking = getCurrentBooking(site.bookings);
+            const endDate = getStartDate(site.bookings);
+
             const existing = cartSites.find(
                 item => item.site.site_code === site.site_code
             );
@@ -116,12 +135,6 @@ function SitesPicker({ cartSites, setCart }: SitesPickerProps) {
             if (existing) {
                 return existing;
             }
-
-            const endDate = booking?.date_to
-                ? !isBefore(new Date(booking.date_to), new Date())
-                    ? addDays(new Date(booking.date_to), 1)
-                    : new Date()
-                : new Date();
 
             return {
                 site: {
@@ -148,23 +161,22 @@ function SitesPicker({ cartSites, setCart }: SitesPickerProps) {
                     cost: getCost(site.site_code)
                 },
                 date: {
-                    from: endDate,
+                    from: addDays(endDate, 1),
                     to: addDays(endDate, 30),
                 },
             };
         });
 
-        setCart(prev => ({
-            ...prev,
-            sites,
-        }));
+        onChange(sites)
 
         setOpen(false);
     };
 
     useEffect(() => {
-        setSelectedSites(filteredSites.filter(item => cartSites.some(cItem => cItem.site.site_code === item.site_code)));
-    }, [cartSites, filteredSites])
+        setSelectedSites(
+            filteredSites.filter(site => selectedCodes.has(site.site_code))
+        );
+    }, [selectedCodes, filteredSites]);
 
     return (
         <Dialog open={open} onOpenChange={setOpen}>

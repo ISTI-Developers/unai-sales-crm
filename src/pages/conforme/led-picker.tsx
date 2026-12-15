@@ -5,7 +5,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { LEDBoard, LEDBoards } from "@/data/LEDBoards";
 import { columns } from "@/data/ledPicker.columns";
 import { useResponsiveTable } from "@/hooks/use-responsive-table";
-import { Cart, LEDSiteRow } from "@/interfaces/requests.interface";
+import { LEDSiteRow } from "@/interfaces/requests.interface";
 import { getKey } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { addDays } from "date-fns";
@@ -14,9 +14,9 @@ import { Dispatch, SetStateAction, useState } from "react";
 
 interface LEDPickerProps {
     cartLEDs: LEDSiteRow[];
-    setCart: Dispatch<SetStateAction<Cart>>;
+    onChange: (sites: LEDSiteRow[]) => void;
 }
-function LedPicker({ cartLEDs, setCart }: LEDPickerProps) {
+function LedPicker({ cartLEDs, onChange }: LEDPickerProps) {
     const [open, setOpen] = useState(false);
     const { table, setGlobalFilter } = useResponsiveTable({ data: LEDBoards, columns: columns, size: 30 })
     const [selectedSites, setSelectedSites] = useState<LEDBoard[]>([])
@@ -48,10 +48,7 @@ function LedPicker({ cartLEDs, setCart }: LEDPickerProps) {
                 },
             };
         })
-        setCart(prev => ({
-            ...prev,
-            leds,
-        }));
+        onChange(leds)
         setOpen(false)
     }
     return (
