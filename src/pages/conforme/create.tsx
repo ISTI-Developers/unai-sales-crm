@@ -261,8 +261,14 @@ function CreateConforme() {
                   {(cart.sites.length > 0 || cart.leds.length > 0) &&
                     <>
                       <div className='space-x-4'>
-                        <SitesPicker cartSites={cart.sites} setCart={setCart} />
-                        <LedPicker cartLEDs={cart.leds} setCart={setCart} />
+                        <SitesPicker cartSites={cart.sites} onChange={(sites) => setCart(prev => ({
+                          ...prev,
+                          sites
+                        }))} />
+                        <LedPicker cartLEDs={cart.leds} onChange={(leds) => setCart(prev => ({
+                          ...prev,
+                          leds
+                        }))} />
                       </div>
                     </>
                   }
@@ -276,8 +282,14 @@ function CreateConforme() {
                   </> :
                   <div className='p-4'>
                     <div className='flex w-full items-center justify-center rounded-lg gap-4 border border-dashed p-4 py-6'>
-                      <SitesPicker cartSites={cart.sites} setCart={setCart} />
-                      <LedPicker cartLEDs={cart.leds} setCart={setCart} />
+                      <SitesPicker cartSites={cart.sites} onChange={(sites) => setCart(prev => ({
+                        ...prev,
+                        sites
+                      }))} />
+                      <LedPicker cartLEDs={cart.leds} onChange={(leds) => setCart(prev => ({
+                        ...prev,
+                        leds
+                      }))} />
                     </div>
                   </div>
                 }
