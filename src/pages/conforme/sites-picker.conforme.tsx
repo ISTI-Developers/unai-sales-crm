@@ -38,7 +38,7 @@ const getStartDate = (bookings: TaggedBooking[]) => {
         }
     }
     console.log('current from')
-    return new Date(current?.date_from ?? new Date())
+    return new Date(current?.date_to ?? new Date())
 }
 function SitesPicker({ cartSites, onChange }: SitesPickerProps) {
     const sites = useAvailableSites();
