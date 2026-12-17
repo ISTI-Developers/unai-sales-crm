@@ -176,6 +176,19 @@ export const LEDBoards: LEDBoard[] = [
         "discounted_rate": 30
     },
     {
+        "ID": 28,
+        "site_code": "A1TAGMKL003-1AA01",
+        "address": "UPPER MCKINLEY ROAD CORNER LAWTON AVENUE, TAGUIG CITY",
+        "city": "C5",
+        "region": "METRO MANILA",
+        "board_facing": "FACING LAWTON AVENUE",
+        "site_owner": "Joint Venture",
+        "size": "28.35 FT x 43.00 FT",
+        "spots_count": 5760,
+        "spots_price": 30,
+        "discounted_rate": 30
+    },
+    {
         ID: 12,
         site_code: "OAGT002",
         address: "EDSA Buendia NB",
