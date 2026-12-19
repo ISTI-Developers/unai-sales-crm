@@ -59,14 +59,15 @@ export const useAEClients = (ae?: number) => {
   });
 };
 
-export const useClient = (id: string | null) => {
+export const getClientDetails = async (id: number | null) => {
+  const response = await spAPI.get<ClientInformation>(`clients?id=${id}`);
+  return response.data;
+}
+export const useClient = (id: number | null) => {
   const { user } = useAuth();
   return useQuery({
     queryKey: ["clients", user?.ID, id],
-    queryFn: async () => {
-      const response = await spAPI.get<ClientInformation>(`clients?id=${id}`);
-      return response.data;
-    },
+    queryFn: async () => getClientDetails(id),
     enabled: !!id,
     staleTime: 1000 * 60 * 10,
   });

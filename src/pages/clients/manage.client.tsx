@@ -28,7 +28,7 @@ const ManageClient = () => {
   const { access: editContact } = useAccess("clients.editContact");
   const { data: reportAccess } = useUserReportViewAccesses((user?.ID as number) ?? 0);
   const clientID = localStorage.getItem("client");
-  const { data: client, isLoading, isError, error } = useClient(clientID);
+  const { data: client, isLoading, isError, error } = useClient(Number(clientID));
   const [tab, setTab] = useState("reports")
 
   const weeks = useMemo(generateWeeks, []);

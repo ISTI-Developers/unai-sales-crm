@@ -38,13 +38,14 @@ function LedPicker({ cartLEDs, onChange }: LEDPickerProps) {
                 },
                 srp: String(site.spots_price),
                 spots_count: 0,
-                spots_rate: "0",
+                spots_rate: String(site.spots_price),
                 is_free: false,
                 package_rate: "0",
                 offered_rate: "0",
+                pricing_method: "spots" as LEDSiteRow['pricing_method'],
                 date: {
                     from: endDate,
-                    to: addDays(endDate, 29),
+                    to: addDays(endDate, 30),
                 },
             };
         })

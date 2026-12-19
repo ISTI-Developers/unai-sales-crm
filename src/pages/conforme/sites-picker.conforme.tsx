@@ -8,7 +8,7 @@ import useAvailableSites from '@/hooks/useAvailableSites'
 import { useImage, useThumbnail } from '@/hooks/useSites';
 import { SiteRow } from '@/interfaces/requests.interface';
 import { cn, getCost, getSiteInstallationCost } from '@/lib/utils';
-import { addDays, differenceInCalendarDays, format } from 'date-fns';
+import { addDays, differenceInCalendarDays, format, isBefore } from 'date-fns';
 import { useInView } from 'framer-motion';
 import { CircleCheck, ImageOff, Loader2, PlusIcon } from 'lucide-react';
 import { Dispatch, SetStateAction, useEffect, useMemo, useRef, useState } from 'react';
@@ -31,14 +31,20 @@ const getStartDate = (bookings: TaggedBooking[]) => {
             console.log('next')
             return new Date(next.date_to);
         }
-        
+
         if (isQueueing(next) || differenceInCalendarDays(new Date(next.date_from), new Date()) < 30) {
             console.log('current', current)
             return new Date(current?.date_from ?? new Date());
         }
     }
-    console.log('current from')
-    return new Date(current?.date_to ?? new Date())
+    if (current) {
+        if (isBefore(new Date(current.date_to), new Date)) {
+            return new Date();
+        }
+        console.log('current to')
+        return new Date(current.date_to)
+    }
+    return new Date()
 }
 function SitesPicker({ cartSites, onChange }: SitesPickerProps) {
     const sites = useAvailableSites();
@@ -149,7 +155,7 @@ function SitesPicker({ cartSites, onChange }: SitesPickerProps) {
                 },
                 srp: String(site.srp),
                 package_rate: "0",
-                offered_rate: "0",
+                offered_rate: "",
                 installation: {
                     free: 0,
                     paid: 0,
@@ -162,7 +168,7 @@ function SitesPicker({ cartSites, onChange }: SitesPickerProps) {
                 },
                 date: {
                     from: addDays(endDate, 1),
-                    to: addDays(endDate, 30),
+                    to: addDays(endDate, 31),
                 },
             };
         });

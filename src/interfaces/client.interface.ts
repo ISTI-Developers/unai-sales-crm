@@ -170,6 +170,7 @@ export interface Client {
   client_id: number;
   name: string;
   is_parent: boolean;
+  address: string;
   parent_id?: number;
   parent_name?: string;
   industry: number | null;
@@ -213,7 +214,6 @@ export interface ClientWithContact extends Client {
   designation: string | null;
   contact_number: string | null;
   email_address: string | null;
-  address: string | null;
   type: number;
   source: number;
   type_name: string;

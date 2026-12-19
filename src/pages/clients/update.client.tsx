@@ -29,7 +29,7 @@ const UpdateClient = () => {
   const { user } = useAuth();
   const ID = localStorage.getItem("client");
   const { data: clients } = useClientNames();
-  const { data } = useClient(ID);
+  const { data } = useClient(Number(ID));
   const { data: companies, isLoading } = useCompanies();
   const { data: mediums } = useMediums();
   const salesUnits = useCompanySalesUnits(user?.company?.name);

@@ -71,12 +71,20 @@ function Main() {
                     <TabsTrigger className="flex gap-2 text-xs" value="todo"><ListTodoIcon size={16} />TO-DO</TabsTrigger>
                     <TabsTrigger className="flex gap-2 text-xs" value="pending"><CircleDashedIcon size={16} />PENDING</TabsTrigger>
                     <TabsTrigger className="flex gap-2 text-xs" value="done"><CheckCheckIcon size={16} />DONE</TabsTrigger>
-                    <Button asChild className="ml-auto h-7 px-2 pr-3" variant="outline" size="sm">
-                        <Link to={`./create?token=${v4()}`}>
-                            <CirclePlus />
-                            <span className="leading-0">Conforme Request</span>
-                        </Link>
-                    </Button>
+                    <div className="ml-auto space-x-1">
+                        <Button asChild className="h-7 px-2 pr-3" variant="outline" size="sm">
+                            <Link to={`./create?token=${v4()}`}>
+                                <CirclePlus />
+                                <span className="leading-0">Conforme Request</span>
+                            </Link>
+                        </Button>
+                        <Button asChild className="h-7 px-2 pr-3" variant="outline" size="sm">
+                            <Link to={`./v2/create?token=${v4()}`}>
+                                <CirclePlus />
+                                <span className="leading-0">TEST: Conforme Request</span>
+                            </Link>
+                        </Button>
+                    </div>
                 </TabsList>
                 <TabsContent value={activeTab}>
                     <ResponsiveTable data={filteredRequests} columns={filteredColumns} />

@@ -1,5 +1,5 @@
 import { SitePreview } from "./sites.interface";
-import { Client } from "./client.interface";
+import { Client, ContactPerson } from "./client.interface";
 import { TermsAndConditions, termsAndConditions } from "@/data/conforme-tnc";
 
 export const THRESHOLD = 4 as const;
@@ -36,6 +36,7 @@ export interface LEDSiteRow {
   offered_rate: string;
   spots_count: number;
   is_free: boolean;
+  pricing_method: "spots" | "budget";
   date: {
     from: Date;
     to: Date;
@@ -55,6 +56,26 @@ export interface Cart {
   leds: LEDSiteRow[];
   special_term: string;
   add_ons: GlobalAddOns[];
+}
+export interface ConformeContactPerson extends ContactPerson {
+  action: "none" | "create" | "update";
+  save_to_client: boolean;
+}
+
+export interface ConformeClient {
+  id: number;
+  name: string;
+  brand: string;
+  address: string;
+  contact_person: ConformeContactPerson | null;
+}
+export interface ConformeCart {
+  client: ConformeClient | null;
+  sites: SiteRow[];
+  leds: LEDSiteRow[];
+  add_ons: GlobalAddOns[];
+  notes: string | null;
+  special_term: string | null;
 }
 
 export type CartSite = {
