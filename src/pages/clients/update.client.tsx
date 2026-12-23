@@ -312,11 +312,8 @@ const UpdateClient = () => {
             />
           </FormSection>
           <FormSection title='Contact Information'>
-            {Object.keys(client).slice(10, 15).map(field => {
-              return <InputField id={field} value={client[field as keyof typeof client] as string} disabled={!editAll && !editContact} onChange={onInputChange} />
-            })}
+         
             <SelectField id='type' value={client['type'] as string} disabled={!editAll && !editContact} onChange={onSelectChange} options={getOptions('type')} />
-            <SelectField id='source' value={client['source'] as string} disabled={!editAll && !editContact} onChange={onSelectChange} options={getOptions('source')} />
             <InputGroup>
               <InputGroupAddon align="block-start">
                 <ArrowLeftRight />
