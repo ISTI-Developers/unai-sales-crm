@@ -202,7 +202,7 @@ function Book({ open, onOpenChange, activeRow: site }: BookProps) {
 
                     <SalesUnitPicker booking={booking} setBooking={setBooking} />
                     <ChangeOfContractForm booking={booking} setBooking={setBooking} min={startDate} />
-                    <ContractRateForm booking={booking} setBooking={setBooking} disabled={!isToday(new Date(booking.created_at))} />
+                    <ContractRateForm booking={booking} setBooking={setBooking} />
                     <div>
                         <Label>Remarks</Label>
                         <Textarea value={booking.remarks} placeholder="State the reason for this change" onChange={(e) => setBooking(prev => ({

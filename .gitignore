@@ -27,3 +27,4 @@ gil_puyat.tsx
 *.sw?
 .env.*
 *.backup.*
+.env
